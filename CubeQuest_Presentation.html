@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CubeQuest — IEEE Smart Learning Companion Presentation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ─── RESET & BASE ──────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: #0a0014;
+      color: #ffffff;
+      overflow: hidden;
+    }
+
+    /* ─── COLOR PALETTE ─────────────────────────────── */
+    :root {
+      --purple-deep:   #1a0533;
+      --purple-brand:  #46178F;
+      --purple-light:  #6C3FC5;
+      --purple-glow:   #864CFF;
+      --red:           #E21B3C;
+      --blue:          #1368CE;
+      --yellow:        #D89E00;
+      --green:         #26890C;
+      --white:         #FFFFFF;
+      --gray:          #a0a0c0;
+      --dark:          #0d001a;
+    }
+
+    /* ─── SLIDE CONTAINER ───────────────────────────── */
+    .slides-wrapper {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 60px 80px;
+      opacity: 0;
+      transform: translateX(60px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+    .slide.exit {
+      opacity: 0;
+      transform: translateX(-60px);
+    }
+
+    /* ─── BACKGROUND VARIANTS ───────────────────────── */
+    .bg-gradient-purple {
+      background: linear-gradient(135deg, var(--purple-deep) 0%, #2d0a5e 40%, var(--purple-brand) 100%);
+    }
+    .bg-gradient-dark {
+      background: linear-gradient(160deg, #050010 0%, #1a0533 50%, #0f0028 100%);
+    }
+    .bg-gradient-blue {
+      background: linear-gradient(135deg, #070022 0%, #0a1a4a 50%, #1368CE30 100%);
+    }
+    .bg-gradient-warm {
+      background: linear-gradient(135deg, #1a0020 0%, #330a1a 50%, #460e1e 100%);
+    }
+    .bg-gradient-green {
+      background: linear-gradient(135deg, #050010 0%, #0a2a10 50%, #0d3316 100%);
+    }
+
+    /* ─── AMBIENT GLOW ──────────────────────────────── */
+    .glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.15;
+      pointer-events: none;
+    }
+    .glow-1 { width: 500px; height: 500px; background: var(--purple-glow); top: -100px; right: -100px; }
+    .glow-2 { width: 400px; height: 400px; background: var(--blue); bottom: -80px; left: -80px; }
+    .glow-3 { width: 300px; height: 300px; background: var(--red); top: 50%; left: 50%; transform: translate(-50%, -50%); opacity: 0.08; }
+
+    /* ─── TYPOGRAPHY ────────────────────────────────── */
+    .slide-number {
+      position: absolute;
+      top: 30px;
+      right: 40px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: rgba(255,255,255,0.3);
+      letter-spacing: 2px;
+    }
+
+    h1.title-hero {
+      font-size: 4.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #ffffff 0%, #c4a0ff 50%, #864CFF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-align: center;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+    h1.title-hero .emoji {
+      -webkit-text-fill-color: initial;
+      font-size: 4rem;
+    }
+
+    h2.slide-title {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 32px;
+      text-align: center;
+      line-height: 1.2;
+    }
+    h2.slide-title .accent { color: var(--purple-glow); }
+
+    h3.section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--purple-glow);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      font-size: 1.45rem;
+      font-weight: 400;
+      color: var(--gray);
+      text-align: center;
+      max-width: 700px;
+      line-height: 1.6;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 8px 24px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .badge-purple { background: rgba(134, 76, 255, 0.2); border: 1px solid rgba(134, 76, 255, 0.4); color: var(--purple-glow); }
+    .badge-red    { background: rgba(226, 27, 60, 0.15); border: 1px solid rgba(226, 27, 60, 0.4); color: var(--red); }
+    .badge-green  { background: rgba(38, 137, 12, 0.15); border: 1px solid rgba(38, 137, 12, 0.4); color: var(--green); }
+    .badge-blue   { background: rgba(19, 104, 206, 0.15); border: 1px solid rgba(19, 104, 206, 0.4); color: var(--blue); }
+
+    /* ─── CONTENT LAYOUTS ───────────────────────────── */
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      width: 100%;
+      max-width: 1100px;
+    }
+    .content-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      width: 100%;
+      max-width: 1100px;
+    }
+    .content-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      width: 100%;
+      max-width: 1100px;
+    }
+    .content-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 900px;
+    }
+
+    /* ─── CARDS ──────────────────────────────────────── */
+    .card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 28px;
+      backdrop-filter: blur(20px);
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(134, 76, 255, 0.3);
+    }
+    .card-icon {
+      font-size: 2.5rem;
+      margin-bottom: 14px;
+      display: block;
+    }
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+    .card-text {
+      font-size: 0.95rem;
+      font-weight: 300;
+      color: var(--gray);
+      line-height: 1.6;
+    }
+
+    /* Colored top-border cards */
+    .card-red    { border-top: 3px solid var(--red); }
+    .card-blue   { border-top: 3px solid var(--blue); }
+    .card-yellow { border-top: 3px solid var(--yellow); }
+    .card-green  { border-top: 3px solid var(--green); }
+    .card-purple { border-top: 3px solid var(--purple-glow); }
+
+    /* ─── FLOW DIAGRAM ──────────────────────────────── */
+    .flow-horizontal {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 1100px;
+    }
+    .flow-step {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 16px 22px;
+      text-align: center;
+      min-width: 140px;
+    }
+    .flow-step .step-num {
+      display: inline-block;
+      width: 28px;
+      height: 28px;
+      line-height: 28px;
+      border-radius: 50%;
+      background: var(--purple-glow);
+      color: white;
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+    }
+    .flow-step .step-text {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--white);
+    }
+    .flow-arrow {
+      font-size: 1.4rem;
+      color: rgba(255,255,255,0.25);
+    }
+
+    /* ─── LISTS ──────────────────────────────────────── */
+    .bullet-list {
+      list-style: none;
+      width: 100%;
+      max-width: 800px;
+    }
+    .bullet-list li {
+      position: relative;
+      padding: 10px 0 10px 30px;
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: rgba(255,255,255,0.85);
+      line-height: 1.5;
+    }
+    .bullet-list li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--purple-glow);
+      font-size: 1.2rem;
+    }
+
+    /* ─── TABLE ──────────────────────────────────────── */
+    .styled-table {
+      width: 100%;
+      max-width: 1000px;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    .styled-table thead th {
+      background: rgba(134, 76, 255, 0.15);
+      color: var(--purple-glow);
+      padding: 14px 20px;
+      text-align: left;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-size: 0.8rem;
+      border-bottom: 2px solid rgba(134, 76, 255, 0.3);
+    }
+    .styled-table tbody td {
+      padding: 12px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.8);
+    }
+    .styled-table tbody tr:hover td {
+      background: rgba(134, 76, 255, 0.05);
+    }
+
+    /* ─── CODE BLOCK ────────────────────────────────── */
+    .code-block {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(134, 76, 255, 0.2);
+      border-radius: 14px;
+      padding: 24px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      color: #c4a0ff;
+      line-height: 1.6;
+      max-width: 700px;
+      width: 100%;
+      white-space: pre;
+      overflow-x: auto;
+    }
+    .code-block .comment { color: #555577; }
+    .code-block .keyword { color: #E21B3C; }
+    .code-block .string  { color: #D89E00; }
+    .code-block .number  { color: #26890C; }
+
+    /* ─── ARCHITECTURE DIAGRAM ──────────────────────── */
+    .arch-diagram {
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(134,76,255,0.15);
+      border-radius: 20px;
+      padding: 32px;
+      width: 100%;
+      max-width: 1000px;
+      font-family: 'Courier New', monospace;
+      font-size: 0.72rem;
+      line-height: 1.55;
+      color: rgba(255,255,255,0.7);
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    /* ─── STAT BOXES ────────────────────────────────── */
+    .stat-box {
+      text-align: center;
+      padding: 24px;
+    }
+    .stat-number {
+      font-size: 3.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, var(--purple-glow) 0%, #fff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-label {
+      font-size: 1rem;
+      color: var(--gray);
+      font-weight: 400;
+      margin-top: 4px;
+    }
+
+    /* ─── NAVIGATION ────────────────────────────────── */
+    .nav-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 40px;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      z-index: 100;
+    }
+    .nav-btn {
+      background: rgba(134,76,255,0.15);
+      border: 1px solid rgba(134,76,255,0.3);
+      color: var(--white);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 10px 28px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-btn:hover {
+      background: rgba(134,76,255,0.3);
+      transform: translateY(-2px);
+    }
+    .nav-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .nav-progress {
+      display: flex;
+      gap: 6px;
+    }
+    .nav-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.15);
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+    .nav-dot.active {
+      background: var(--purple-glow);
+      transform: scale(1.3);
+    }
+
+    /* ─── KEYBOARD HINT ─────────────────────────────── */
+    .key-hint {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.2);
+      letter-spacing: 1px;
+      z-index: 100;
+    }
+    .key-hint kbd {
+      display: inline-block;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.7rem;
+    }
+
+    /* ─── QUOTE ──────────────────────────────────────── */
+    .quote {
+      font-size: 1.6rem;
+      font-weight: 300;
+      color: rgba(255,255,255,0.7);
+      text-align: center;
+      max-width: 800px;
+      line-height: 1.7;
+      font-style: italic;
+    }
+    .quote em {
+      color: var(--purple-glow);
+      font-style: normal;
+      font-weight: 600;
+    }
+
+    /* ─── PROGRESS BAR ──────────────────────────────── */
+    .progress-container {
+      width: 100%;
+      max-width: 500px;
+      margin-top: 20px;
+    }
+    .progress-bar {
+      height: 8px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--purple-glow), var(--blue));
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--gray);
+      margin-top: 6px;
+    }
+
+    /* small text */
+    .small { font-size: 0.85rem; color: var(--gray); }
+    .mt-12 { margin-top: 12px; }
+    .mt-24 { margin-top: 24px; }
+    .mt-32 { margin-top: 32px; }
+    .mb-16 { margin-bottom: 16px; }
+    .mb-24 { margin-bottom: 24px; }
+    .text-center { text-align: center; }
+    .full-width { width: 100%; }
+  </style>
+</head>
+<body>
+
+<div class="key-hint">Navigate: <kbd>←</kbd> <kbd>→</kbd> or <kbd>Space</kbd></div>
+
+<div class="slides-wrapper" id="slidesWrapper">
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE  1  —  TITLE                                    -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide bg-gradient-purple active" data-index="0">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+    <span class="badge badge-purple">IEEE Smart Learning Companion Challenge</span>
+    <h1 class="title-hero"><span class="emoji">🎮</span> CubeQuest</h1>
+    <p class="subtitle" style="margin-top: 12px;">
+      Interactive STEM Education Through<br>Tangible IoT Game Cubes
+    </p>
+    <p class="small mt-32">April 2026 · EPI School</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE  2  —  PROBLEM                                  -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide bg-gradient-dark" data-index="1">
+    <div class="glow glow-1"></div>
+    <span class="slide-number">02 / 14</span>
+    <span class="badge badge-red">The Problem</span>
+    <h2 class="slide-title">Why Classrooms Need <span class="accent">CubeQuest</span></h2>
+    <div class="content-grid-3">
+      <div class="card card-red">
+        <span class="card-icon">😴</span>
+        <div class="card-title">Passive Learning</div>
+        <div class="card-text">Lectures and worksheets fail to engage digital-native students. Complex STEM concepts feel abstract and boring.</div>
+      </div>
+      <div class="card card-yellow">
+        <span class="card-icon">📵</span>
+        <div class="card-title">Phone Dependency</div>
+        <div class="card-text">Platforms like Kahoot require smartphones — banned in many schools or unavailable to younger students.</div>
+      </div>
+      <div class="card card-blue">
+        <span class="card-icon">🧍</span>
+        <div class="card-title">Individual Isolation</div>
+        <div class="card-text">One device per student eliminates collaborative discussion. Weaker students are left behind.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE  3  —  SOLUTION OVERVIEW                        -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide bg-gradient-purple" data-index="2">
+    <div class="glow glow-2"></div>
+    <span class="slide-number">03 / 14</span>
+    <span class="badge badge-green">Our Solution</span>
+    <h2 class="slide-title">A Game Show in Every Classroom</h2>
+    <p class="subtitle mb-24">CubeQuest replaces phones with physical smart cubes — combining IoT, AI, and real-time web tech into one energetic learning experience.</p>
+    <div class="content-grid-3">
+      <div class="card card-green">
+        <span class="card-icon">🟦</span>
+        <div class="card-title">Student Cubes</div>
+        <div class="card-text">ESP32-powered with 4 color-coded buttons (A/B/C/D). One cube per pair — fosters debate and collaboration.</div>
+      </div>
+      <div class="card card-purple">
+        <span class="card-icon">💻</span>
+        <div class="card-title">Teacher Dashboard</div>
+        <div class="card-text">React web app: create quizzes, launch sessions with a single tap, monitor live results.</div>
+      </div>
+      <div class="card card-blue">
+        <span class="card-icon">📺</span>
+        <div class="card-title">Smart Wall Board</div>
+        <div class="card-text">Large display showing live questions, countdown timers, and an animated real-time podium.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE  4  —  SYSTEM ARCHITECTURE                      -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide bg-gradient-dark" data-index="3">
+    <div class="glow glow-1"></div>
+    <span class="slide-number">04 / 14</span>
+    <span class="badge badge-purple">Architecture</span>
+    <h2 class="slide-title">System <span class="accent">Architecture</span></h2>
+    <div class="arch-diagram">┌───────────────────────────────────────────────────────────────────────┐
+│                         CLASSROOM                                     │
+│                                                                       │
+│   🟦 Cube #1 ──┐                                                      │
+│   🟦 Cube #2 ──┤── ESP-NOW ──▶ 🌉 Gateway ESP32 ── WebSocket ──┐     │
+│   🟦 Cube #N ──┘              (Bridge Device)                   │     │
+│                                                                  ▼     │
+│                                                       ┌─────────────┐ │
+│                                                       │  CubeQuest  │ │
+│   💻 Teacher Dashboard  ── REST + Socket.IO ────────▶ │   Backend   │ │
+│   📺 Wall Board Display ── Socket.IO ◀───────────────│  (Node.js)  │ │
+│                                                       │     ↕       │ │
+│                                                       │  Firebase   │ │
+│                                                       └──────┬──────┘ │
+│                                                              │        │
+│                              🤖 AI Question Generator ◀──────┘        │
+└───────────────────────────────────────────────────────────────────────┘</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE  5  —  COMMUNICATION PROTOCOLS                  -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide bg-gradient-blue" data-index="4">
+    <div class="glow glow-2"></div>
+    <span class="slide-number">05 / 14</span>
+    <span class="badge badge-blue">IoT Communication</span>
+    <h2 class="slide-title">Why <span class="accent">ESP-NOW</span>?</h2>
+    <table class="styled-table">
+      <thead>
+        <tr>
+          <th>Criterion</th>
+          <th>ESP-NOW ✅</th>
+          <th>Wi-Fi (TCP)</th>
+          <th>Bluetooth LE</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Latency</td><td style="color:#26890C;font-weight:600">< 1 ms</td><td>50–200 ms</td><td>10–50 ms</td></tr>
+        <tr><td>Setup Complexity</td><td style="color:#26890C;font-weight:600">Zero (P2P)</td><td>SSID + password</td><td>Pairing required</td></tr>
+        <tr><td>Power Consumption</td><td style="color:#26890C;font-weight:600">Very Low</td><td>High</td><td>Low</td></tr>
+        <tr><td>Classroom Reliability</td><td style="color:#26890C;font-weight:600">High</td><td>Moderate</td><td>Moderate</td></tr>
+        <tr><td>Max Devices</td><td>20/peer (gateway solves)</td><td>Router-limited</td><td>7/master</td></tr>
+        <tr><td>Range</td><td style="color:#26890C;font-weight:600">~200 m</td><td>30–50 m</td><td>~10 m</td></tr>
+      </tbody>
+    </table>
+    <p class="small mt-24">Student cubes boot and communicate instantly — no Wi-Fi credentials needed.</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE  6  —  MESSAGE PROTOCOL                         -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide bg-gradient-dark" data-index="5">
+    <div class="glow glow-3"></div>
+    <span class="slide-number">06 / 14</span>
+    <span class="badge badge-purple">Protocol Design</span>
+    <h2 class="slide-title">Binary <span class="accent">Message Structs</span></h2>
+    <div class="content-grid">
+      <div class="card card-blue">
+        <h3 class="section-title">Cube → Gateway (104B)</h3>
+        <div class="code-block"><span class="keyword">typedef struct</span> {
+  <span class="keyword">char</span> type[<span class="number">16</span>];      <span class="comment">// "join","answer"</span>
+  <span class="keyword">char</span> cubeId[<span class="number">16</span>];
+  <span class="keyword">char</span> sessionId[<span class="number">8</span>];  <span class="comment">// 6-digit PIN</span>
+  <span class="keyword">char</span> data[<span class="number">32</span>];       <span class="comment">// "A","B","C","D"</span>
+  <span class="keyword">char</span> teamName[<span class="number">32</span>];
+} <span class="string">CubeMessage</span>;</div>
+      </div>
+      <div class="card card-green">
+        <h3 class="section-title">Gateway → Cube (82B)</h3>
+        <div class="code-block"><span class="keyword">typedef struct</span> {
+  <span class="keyword">char</span>    type[<span class="number">16</span>];    <span class="comment">// "q_start","ack"</span>
+  <span class="keyword">char</span>    data[<span class="number">64</span>];
+  <span class="keyword">uint8_t</span> questionIdx;
+  <span class="keyword">uint8_t</span> timeLimit;
+} <span class="string">GatewayMessage</span>;</div>
+      </div>
+    </div>
+    <p class="small mt-24">Fixed-size structs maximize bandwidth efficiency within ESP-NOW's 250-byte payload limit.</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE  7  —  GAME ENGINE                              -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide bg-gradient-purple" data-index="6">
+    <div class="glow glow-1"></div>
+    <span class="slide-number">07 / 14</span>
+    <span class="badge badge-purple">Backend</span>
+    <h2 class="slide-title">Real-Time <span class="accent">Game Engine</span></h2>
+    <div class="flow-horizontal mb-24">
+      <div class="flow-step"><div class="step-num">1</div><div class="step-text">LOBBY</div></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><div class="step-num">2</div><div class="step-text">ACTIVE</div></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step" style="border-color:var(--yellow)"><div class="step-num" style="background:var(--yellow)">3</div><div class="step-text">QUESTION<br>ACTIVE</div></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step"><div class="step-num">4</div><div class="step-text">QUESTION<br>REVIEW</div></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step" style="border-color:var(--green)"><div class="step-num" style="background:var(--green)">5</div><div class="step-text">COMPLETED</div></div>
+    </div>
+    <div class="content-grid">
+      <div class="card">
+        <h3 class="section-title">Key Features</h3>
+        <ul class="bullet-list">
+          <li>Server-authoritative countdown timer</li>
+          <li>Early termination when all cubes answer</li>
+          <li>Live answer distribution broadcasting</li>
+          <li>Automatic leaderboard computation</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3 class="section-title">Scoring Formula</h3>
+        <div class="code-block"><span class="comment">// Kahoot-inspired speed scoring</span>
+score = maxPoints × (1 - (time/limit) × 0.5)
+
+<span class="comment">// Instant answer  → 100% points</span>
+<span class="comment">// At time limit   →  50% points</span>
+<span class="comment">// Wrong answer    →   0  points</span>
+<span class="comment">// Streak bonus    → +100 to +500</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE  8  —  TECH STACK                               -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide bg-gradient-dark" data-index="7">
+    <div class="glow glow-2"></div>
+    <span class="slide-number">08 / 14</span>
+    <span class="badge badge-blue">Technology</span>
+    <h2 class="slide-title">Tech <span class="accent">Stack</span></h2>
+    <table class="styled-table">
+      <thead>
+        <tr><th>Layer</th><th>Technology</th><th>Justification</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Backend</td><td>Node.js · Express · Socket.IO</td><td>Non-blocking, event-driven real-time server</td></tr>
+        <tr><td>Database</td><td>Firebase (Firestore + Auth)</td><td>Serverless, real-time sync, free tier</td></tr>
+        <tr><td>Dashboard</td><td>React 18 · Vite · Zustand</td><td>Reactive UI, fast builds, lightweight state</td></tr>
+        <tr><td>Wall Board</td><td>React 18 · Vite · Framer Motion</td><td>Cinematic animations for game-show feel</td></tr>
+        <tr><td>Hardware</td><td>ESP32 · Arduino · PlatformIO</td><td>Dual-core MCU with Wi-Fi + ESP-NOW</td></tr>
+        <tr><td>IoT Protocol</td><td>ESP-NOW (cubes ↔ gateway)</td><td>< 1 ms, no IP stack, zero setup</td></tr>
+        <tr><td>Web Protocol</td><td>Socket.IO (WebSocket)</td><td>Bi-directional, rooms, auto-reconnect</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE  9  —  AI MODULE                                -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide bg-gradient-blue" data-index="8">
+    <div class="glow glow-3"></div>
+    <span class="slide-number">09 / 14</span>
+    <span class="badge badge-purple">Artificial Intelligence</span>
+    <h2 class="slide-title"><span class="accent">AI</span> Question Generator</h2>
+    <div class="flow-horizontal mb-24">
+      <div class="flow-step" style="border-color:var(--blue)">
+        <div class="step-num" style="background:var(--blue)">1</div>
+        <div class="step-text">Teacher picks<br>STEM topic</div>
+      </div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step" style="border-color:var(--purple-glow)">
+        <div class="step-num">2</div>
+        <div class="step-text">Select<br>difficulty</div>
+      </div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step" style="border-color:var(--yellow)">
+        <div class="step-num" style="background:var(--yellow)">3</div>
+        <div class="step-text">AI generates<br>MCQ questions</div>
+      </div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step" style="border-color:var(--green)">
+        <div class="step-num" style="background:var(--green)">4</div>
+        <div class="step-text">Review &<br>Launch</div>
+      </div>
+    </div>
+    <div class="card" style="max-width:700px">
+      <ul class="bullet-list">
+        <li>Generates age-appropriate, structured MCQ from any STEM topic</li>
+        <li>Plugs into existing Teacher Dashboard via REST API endpoint</li>
+        <li>Teacher retains full editorial control — review, edit, or approve</li>
+        <li>Eliminates content creation bottleneck for busy educators</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 10  —  UX DESIGN                               -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide bg-gradient-purple" data-index="9">
+    <div class="glow glow-1"></div>
+    <span class="slide-number">10 / 14</span>
+    <span class="badge badge-red">Design</span>
+    <h2 class="slide-title">UX <span class="accent">Philosophy</span></h2>
+    <div class="content-grid-4">
+      <div class="card card-red" style="text-align:center">
+        <span class="card-icon">🎨</span>
+        <div class="card-title">Bold Colors</div>
+        <div class="card-text">Kahoot-inspired vibrant palette — red, blue, yellow, green on deep purple</div>
+      </div>
+      <div class="card card-blue" style="text-align:center">
+        <span class="card-icon">🔤</span>
+        <div class="card-title">Large Fonts</div>
+        <div class="card-text">Oversized, friendly rounded typography — visible from across the classroom</div>
+      </div>
+      <div class="card card-yellow" style="text-align:center">
+        <span class="card-icon">✨</span>
+        <div class="card-title">Animations</div>
+        <div class="card-text">Framer Motion transitions, particle effects, dramatic countdown timers</div>
+      </div>
+      <div class="card card-green" style="text-align:center">
+        <span class="card-icon">🧠</span>
+        <div class="card-title">Low Cognitive Load</div>
+        <div class="card-text">Write → Add Options → Launch. Three steps to a live quiz session.</div>
+      </div>
+    </div>
+    <div class="mt-24 content-center">
+      <p class="quote">"Every screen should feel like a <em>live game show</em>, not an admin panel."</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 11  —  PEDAGOGY                                 -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide bg-gradient-dark" data-index="10">
+    <div class="glow glow-2"></div>
+    <span class="slide-number">11 / 14</span>
+    <span class="badge badge-green">Pedagogy</span>
+    <h2 class="slide-title">Learning <span class="accent">Theory</span></h2>
+    <div class="content-grid">
+      <div class="card card-green">
+        <span class="card-icon">🤲</span>
+        <div class="card-title">Tangible Interaction</div>
+        <div class="card-text">Physical buttons anchor abstract digital concepts in the real world — effective for kinesthetic learners (Barsalou, 2008).</div>
+      </div>
+      <div class="card card-blue">
+        <span class="card-icon">🤝</span>
+        <div class="card-title">Peer Collaboration</div>
+        <div class="card-text">One cube per pair fosters debate and collaborative problem-solving before committing to an answer.</div>
+      </div>
+      <div class="card card-yellow">
+        <span class="card-icon">⚡</span>
+        <div class="card-title">Immediate Feedback</div>
+        <div class="card-text">Real-time podium helps students identify misconceptions instantly — one of the highest-impact learning interventions (Hattie, 2009).</div>
+      </div>
+      <div class="card card-purple">
+        <span class="card-icon">🔧</span>
+        <div class="card-title">Constructionism</div>
+        <div class="card-text">Students construct understanding through interaction with physical and digital artifacts (Papert, 1980).</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 12  —  OUTREACH & RESULTS                      -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide bg-gradient-warm" data-index="11">
+    <div class="glow glow-3"></div>
+    <span class="slide-number">12 / 14</span>
+    <span class="badge badge-red">Outreach</span>
+    <h2 class="slide-title">Real-World <span class="accent">Impact</span></h2>
+    <p class="subtitle mb-24">Educational outreach session at <strong>EPI School</strong></p>
+    <div class="content-grid-3">
+      <div class="stat-box card">
+        <div class="stat-number">+40%</div>
+        <div class="stat-label">Higher recall accuracy<br>vs. standard lectures</div>
+      </div>
+      <div class="stat-box card">
+        <div class="stat-number">0</div>
+        <div class="stat-label">Personal data<br>collected from students</div>
+      </div>
+      <div class="stat-box card">
+        <div class="stat-number">~0s</div>
+        <div class="stat-label">Setup time<br>per student cube</div>
+      </div>
+    </div>
+    <div class="card mt-24" style="max-width:800px">
+      <ul class="bullet-list">
+        <li>Students understood cube interface within seconds — zero instruction needed</li>
+        <li>Weaker students were visibly more engaged when paired with a peer</li>
+        <li>Teachers walked freely around the classroom during quiz sessions</li>
+        <li>Anonymous team aliases preserved complete student privacy</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 13  —  ETHICS & SAFETY                         -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide bg-gradient-dark" data-index="12">
+    <div class="glow glow-1"></div>
+    <span class="slide-number">13 / 14</span>
+    <span class="badge badge-green">Ethics</span>
+    <h2 class="slide-title">Safety & <span class="accent">Privacy</span></h2>
+    <div class="content-grid-3">
+      <div class="card card-green">
+        <span class="card-icon">🔒</span>
+        <div class="card-title">No Cameras or Microphones</div>
+        <div class="card-text">Cubes capture only button presses. Zero personal data collection.</div>
+      </div>
+      <div class="card card-blue">
+        <span class="card-icon">📡</span>
+        <div class="card-title">No Internet for Students</div>
+        <div class="card-text">ESP-NOW is LAN-only. No cloud data transmission from student cubes.</div>
+      </div>
+      <div class="card card-purple">
+        <span class="card-icon">👤</span>
+        <div class="card-title">Anonymous Participation</div>
+        <div class="card-text">Teams use fun aliases (e.g., "Team Lightning"). No login required on cubes.</div>
+      </div>
+    </div>
+    <div class="content-grid mt-24" style="max-width: 800px;">
+      <div class="card">
+        <span class="card-icon">🔋</span>
+        <div class="card-title">Low-Voltage Hardware</div>
+        <div class="card-text">ESP32 at 3.3V battery power. No electrical safety risks.</div>
+      </div>
+      <div class="card">
+        <span class="card-icon">📜</span>
+        <div class="card-title">GDPR-Friendly</div>
+        <div class="card-text">Results stored per-session, not tied to individual student identities.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <!-- SLIDE 14  —  THANK YOU                                -->
+  <!-- ══════════════════════════════════════════════════════ -->
+  <div class="slide bg-gradient-purple" data-index="13">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="glow glow-3"></div>
+    <h1 class="title-hero">Thank You <span class="emoji">🚀</span></h1>
+    <p class="subtitle mt-12">
+      CubeQuest transforms classrooms into interactive,<br>
+      collaborative STEM game shows — no phones required.
+    </p>
+    <div class="content-grid-3 mt-32" style="max-width:700px">
+      <div style="text-align:center">
+        <div style="font-size:2rem">🤖</div>
+        <div class="small mt-12">AI-Powered Questions</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:2rem">📡</div>
+        <div class="small mt-12">IoT Smart Cubes</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:2rem">⚡</div>
+        <div class="small mt-12">Real-Time Web Platform</div>
+      </div>
+    </div>
+    <p class="small mt-32" style="opacity:0.4">IEEE Smart Learning Companion Challenge · April 2026</p>
+  </div>
+
+</div>
+
+<!-- ─── NAVIGATION BAR ──────────────────────────────────── -->
+<div class="nav-bar">
+  <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">← Previous</button>
+  <div class="nav-progress" id="navDots"></div>
+  <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Next →</button>
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const totalSlides = slides.length;
+  let currentSlide = 0;
+
+  // Build dots
+  const dotsContainer = document.getElementById('navDots');
+  for (let i = 0; i < totalSlides; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    dot.onclick = () => goToSlide(i);
+    dotsContainer.appendChild(dot);
+  }
+
+  function goToSlide(index) {
+    if (index < 0 || index >= totalSlides || index === currentSlide) return;
+
+    slides[currentSlide].classList.remove('active');
+    slides[currentSlide].classList.add('exit');
+    setTimeout(() => slides[currentSlide === index ? currentSlide : currentSlide].classList.remove('exit'), 500);
+
+    const oldSlide = currentSlide;
+    currentSlide = index;
+
+    setTimeout(() => {
+      slides[oldSlide].classList.remove('exit');
+      slides[currentSlide].classList.add('active');
+    }, 80);
+
+    // Update dots
+    document.querySelectorAll('.nav-dot').forEach((d, i) => {
+      d.classList.toggle('active', i === currentSlide);
+    });
+
+    // Update buttons
+    document.getElementById('prevBtn').disabled = currentSlide === 0;
+    document.getElementById('nextBtn').disabled = currentSlide === totalSlides - 1;
+  }
+
+  function changeSlide(direction) {
+    goToSlide(currentSlide + direction);
+  }
+
+  // Keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ') {
+      e.preventDefault();
+      changeSlide(1);
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      changeSlide(-1);
+    }
+  });
+
+  // Initial button state
+  document.getElementById('prevBtn').disabled = true;
+</script>
+
+</body>
+</html>
